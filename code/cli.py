@@ -5,10 +5,12 @@ Usage:
     python cli.py evaluate --template requirements_analysis_v1 --scenario scenario.txt --answer myanswer.txt
     python cli.py evaluate --list-templates
     python cli.py evaluate --list-cases
-    python cli.py evaluate --case REQ_001 --answer a.txt --save --student jaber
+    python cli.py evaluate --case REQ_001 --answer a.txt --save --student student1
     python cli.py history --limit 10            (recent gradings)
     python cli.py history --purge-before 2026-01-01   (retention)
-    python cli.py kpis [--student jaber] [--labels instructor.json]
+    python cli.py kpis [--student student1] [--labels instructor.json]
+    python cli.py evaluate --cases interview --list-cases   (another case set)
+    python cli.py window                         (JADE in its own local window)
 
 Exit codes: 0 = pass, 1 = fail (including guard-rejected answers),
 2 = usage error or runtime/provider error (nothing was actually graded).
@@ -23,6 +25,7 @@ from dotenv import load_dotenv
 
 from jai.eval.runner import (
     STATUS_PROVIDER_ERROR,
+    adhoc_case,
     load_cases,
     provider_label,
     run_single_case,
@@ -41,23 +44,11 @@ def read_text(path):
         return f.read()
 
 
-def find_case(case_id):
-    for case in load_cases().get("cases", []):
+def find_case(case_id, source=None):
+    for case in load_cases(source).get("cases", []):
         if case["id"] == case_id:
             return case
     return None
-
-
-def adhoc_case(template_name, scenario_text):
-    # Type is the template name without its version suffix: requirements_analysis_v1 -> requirements_analysis
-    case_type = template_name.rsplit("_v", 1)[0]
-    input_key = "question" if "{question}" in TEMPLATES[template_name] else "scenario"
-    return {
-        "id": "ADHOC",
-        "type": case_type,
-        "prompt_template": template_name,
-        "input": {input_key: scenario_text},
-    }
 
 
 def cmd_evaluate(args):
@@ -66,12 +57,12 @@ def cmd_evaluate(args):
             print(name)
         return 0
     if args.list_cases:
-        for case in load_cases().get("cases", []):
+        for case in load_cases(args.cases).get("cases", []):
             print(f"{case['id']}  ({case['type']})")
         return 0
 
     if args.case:
-        case = find_case(args.case)
+        case = find_case(args.case, args.cases)
         if case is None:
             print(f"Unknown case id: {args.case} (try --list-cases)", file=sys.stderr)
             return 2
@@ -140,6 +131,11 @@ def cmd_kpis(args):
     return 0
 
 
+def cmd_window(args):
+    from jai import window
+    return window.run(port=args.port, open_window=not args.no_open)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="jai", description="JADE evaluation engine")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -159,6 +155,7 @@ def main():
 
     ev = sub.add_parser("evaluate", help="grade one answer, print the JSON verdict")
     ev.add_argument("--case", help="grade against a stored case id from cases.json")
+    ev.add_argument("--cases", metavar="SET|FILE", help="case set to use: a built-in name (network, interview) or a JSON file")
     ev.add_argument("--template", help="grade ad-hoc with this template (see --list-templates)")
     ev.add_argument("--scenario", help="file with the scenario/question text (ad-hoc mode)")
     ev.add_argument("--answer", help="file with the student answer, or '-' for stdin")
@@ -167,6 +164,11 @@ def main():
     ev.add_argument("--list-templates", action="store_true")
     ev.add_argument("--list-cases", action="store_true")
     ev.set_defaults(func=cmd_evaluate)
+
+    wi = sub.add_parser("window", help="open JADE in its own local window")
+    wi.add_argument("--port", type=int, help="port to listen on (default 8765, or JAI_API_PORT)")
+    wi.add_argument("--no-open", action="store_true", help="start the service only and print the address")
+    wi.set_defaults(func=cmd_window)
 
     args = parser.parse_args()
     try:

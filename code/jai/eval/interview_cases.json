@@ -1,0 +1,111 @@
+{
+  "course": "Interview practice (delivery and product management)",
+  "version": "v1_interview_eval",
+  "cases": [
+    {
+      "id": "INT_DEL_001",
+      "type": "delivery_management",
+      "prompt_template": "interview_delivery_management_v2",
+      "input": {
+        "question": "You are starting something from nothing, with no customer yet. How do you decide what the first shippable version contains?"
+      },
+      "expected": {
+        "must_include": [
+          "a minimum useful version defined by one job done end to end, not by a count of features",
+          "the criteria for done written before the work starts, so done is not negotiated at the end",
+          "what is deliberately left out, recorded as left out rather than quietly dropped",
+          "evidence that the version works, registered before it is tested so the result cannot be tuned afterwards",
+          "a decision record, so a later change can be traced to a reason instead of being reargued"
+        ],
+        "must_avoid": [
+          "describing a process in general terms with no decision that was actually made",
+          "treating zero to one as building everything and cutting later",
+          "defining the first version by what is easy to build rather than by the job it finishes"
+        ],
+        "min_points": 4
+      },
+      "follow_ups": {
+        "a minimum useful version defined by one job done end to end, not by a count of features": "What was the one job in your own project, and what did the first version refuse to do?",
+        "the criteria for done written before the work starts, so done is not negotiated at the end": "Who decides done when there is no customer to ask?",
+        "what is deliberately left out, recorded as left out rather than quietly dropped": "Name something you cut and say where that decision is written down.",
+        "evidence that the version works, registered before it is tested so the result cannot be tuned afterwards": "Why register the prediction first? What does that stop you doing?",
+        "a decision record, so a later change can be traced to a reason instead of being reargued": "Give me a decision you reversed later. What did the record tell you?"
+      },
+      "tags": [
+        "product_zero_to_one",
+        "delivery",
+        "product_management"
+      ]
+    },
+    {
+      "id": "INT_DEL_002",
+      "type": "delivery_management",
+      "prompt_template": "interview_delivery_management_v2",
+      "input": {
+        "question": "You are two weeks from a release and you find a defect that undermines a core claim of the product. The date is already public. What do you do?"
+      },
+      "expected": {
+        "must_include": [
+          "separate the claim from the feature: what is untrue is the decision point, not the inconvenience",
+          "the options stated plainly, ship with the claim withdrawn, delay the release, or ship with the defect disclosed",
+          "a stated basis for choosing, principally whether the defect misleads the person relying on the output",
+          "the known limitation written into the shipped documentation rather than omitted from it",
+          "a follow up committed to with a date, not left as an intention"
+        ],
+        "must_avoid": [
+          "choosing to ship without saying what would be disclosed",
+          "describing a process and never making the call",
+          "treating the public date as the deciding factor"
+        ],
+        "min_points": 4
+      },
+      "follow_ups": {
+        "separate the claim from the feature: what is untrue is the decision point, not the inconvenience": "Which is worse, a feature that is missing or a claim that is wrong? Why?",
+        "the options stated plainly, ship with the claim withdrawn, delay the release, or ship with the defect disclosed": "Pick one. Now argue the strongest case against your own choice.",
+        "a stated basis for choosing, principally whether the defect misleads the person relying on the output": "Who is harmed if you ship, and how would you know?",
+        "the known limitation written into the shipped documentation rather than omitted from it": "Write me the sentence you would put in the release notes.",
+        "a follow up committed to with a date, not left as an intention": "What happens if that date passes and the defect is still there?"
+      },
+      "tags": [
+        "product_zero_to_one",
+        "delivery",
+        "product_management"
+      ]
+    },
+    {
+      "id": "INT_DEL_003",
+      "type": "delivery_management",
+      "prompt_template": "interview_delivery_management_v2",
+      "input": {
+        "question": "Your first real users turn out not to be the people you built it for. How do you handle that?"
+      },
+      "expected": {
+        "must_include": [
+          "state what was actually observed, who used it and for what, before drawing any conclusion",
+          "resist widening the product to fit everyone, and name the cost of doing so",
+          "what to measure before changing direction, adoption and the gap between intended and real use",
+          "what the project keeps from the original intent, so a change of direction is a decision and not drift",
+          "how the change is communicated to the people already relying on it"
+        ],
+        "must_avoid": [
+          "changing direction on a single anecdote with no measurement",
+          "treating unexpected users as proof of success without examining what they used it for",
+          "answering only about the product and never about the people already depending on it"
+        ],
+        "min_points": 4
+      },
+      "follow_ups": {
+        "state what was actually observed, who used it and for what, before drawing any conclusion": "In your own project, who picked it up that you did not expect, and what did they use it for?",
+        "resist widening the product to fit everyone, and name the cost of doing so": "What is the cost of saying yes to every new user group? Be concrete.",
+        "what to measure before changing direction, adoption and the gap between intended and real use": "How many users would it take to convince you, and why that many?",
+        "what the project keeps from the original intent, so a change of direction is a decision and not drift": "What would you refuse to change even if the new users asked for it?",
+        "how the change is communicated to the people already relying on it": "You change direction. What do you tell the original users, and when?"
+      },
+      "tags": [
+        "product_zero_to_one",
+        "delivery",
+        "product_management"
+      ]
+    }
+  ]
+}

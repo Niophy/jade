@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JADE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f3f5f4;--surface:#fff;--ink:#16211d;--muted:#5d6b66;--line:#dde4e1;--jade:#0e8463;--jade-soft:#e2f2ec;--amber:#a86a12;--amber-soft:#fbf0dc;--red:#bb3d37;--red-soft:#fbe7e5;--blue:#2a69ac;--blue-soft:#e4eefa;--on-jade:#fff;--shadow:0 1px 2px rgba(20,40,32,.06),0 6px 18px rgba(20,40,32,.05)}
+[data-theme=dark]{--bg:#0f1513;--surface:#171f1c;--ink:#e7eeeb;--muted:#98a7a1;--line:#27322e;--jade:#42c89d;--jade-soft:#14322a;--amber:#e2ac55;--amber-soft:#33290f;--red:#ee8079;--red-soft:#3a1c1a;--blue:#7fb2ea;--blue-soft:#172a40;--on-jade:#06231a;--shadow:0 1px 2px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:15px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:216px 1fr}
+h1,h2,h3,p{margin:0}
+button,select,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;white-space:nowrap}
+button:disabled{opacity:.55;cursor:default}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{background:var(--surface);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.gem{width:34px;height:34px;stroke:none}
+.brand b{font-size:19px;letter-spacing:.06em}
+.brand small{display:block;color:var(--muted);font-size:11.5px;line-height:1.2}
+nav{display:grid;gap:4px}
+nav button{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--muted);text-align:left;font-weight:600}
+nav button:hover{background:var(--bg)}
+nav button.on{background:var(--jade-soft);color:var(--jade)}
+.foot{margin-top:auto;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.foot div{display:flex;align-items:center;gap:7px;color:var(--ink);font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--jade);flex:none}
+.dot.off{background:var(--red)}
+main{overflow:auto;padding:22px 28px 30px;min-height:0}
+header{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+header>div{flex:1 1 280px}
+header h1{font-size:23px}
+header p{color:var(--muted)}
+.sp{flex:1}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:600;font-size:13.5px}
+.ghost:hover{border-color:var(--jade)}
+.primary{padding:10px 20px;border:0;border-radius:10px;background:var(--jade);color:var(--on-jade);font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);min-width:0}
+.grid{display:grid;gap:16px}
+.two{grid-template-columns:1.05fr .95fr;align-items:start}
+.label{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.q{font-size:17px;font-weight:600;margin:6px 0 14px;white-space:pre-wrap}
+textarea{display:block;width:100%;min-height:150px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);outline:none}
+textarea:focus,select:focus,input[type=text]:focus{border-color:var(--jade)}
+select,input[type=text]{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none;min-width:0}
+.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.note{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:7px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:99px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.pass{background:var(--jade-soft);color:var(--jade)}.fail{background:var(--red-soft);color:var(--red)}.info{background:var(--blue-soft);color:var(--blue)}.warn{background:var(--amber-soft);color:var(--amber)}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;flex:none}
+.ring span{width:66px;height:66px;border-radius:50%;background:var(--surface);display:grid;place-items:center;align-content:center;font-size:22px;font-weight:700;line-height:1.1}
+.ring small{font-size:12px;color:var(--muted);font-weight:600}
+ul.pts{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+ul.pts li{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+ul.pts svg{width:18px;height:18px;margin-top:2px}
+.ok{color:var(--jade)}.no{color:var(--red)}.mid{color:var(--amber)}
+.probe{margin-top:16px;border:1px solid var(--blue);background:var(--blue-soft);border-radius:14px;padding:14px 16px}
+.probe p{font-weight:600;margin:4px 0 10px}
+.probe textarea{min-height:96px;background:var(--surface)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;border:1px solid var(--line);border-radius:99px;font-size:13px;font-weight:600;background:var(--surface)}
+.chip.on{border-color:var(--jade);color:var(--jade);background:var(--jade-soft)}
+.tiles{grid-template-columns:repeat(4,1fr)}
+.tile b{display:block;font-size:26px;margin-top:4px;white-space:nowrap}
+.tile small{color:var(--muted)}
+.tile i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:0 8px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.bars{display:grid;gap:11px;margin-top:12px}
+.bar{display:grid;grid-template-columns:96px 1fr 34px;gap:10px;align-items:center;font-size:13px}
+.bar div{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--jade);border-radius:9px}
+.steps{position:relative;display:grid;gap:14px}
+.steps:before{content:"";position:absolute;left:17px;top:10px;bottom:10px;width:2px;background:var(--line)}
+.step{display:grid;grid-template-columns:36px 1fr;gap:14px;position:relative}
+.step>i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;background:var(--surface);border:2px solid var(--line);z-index:1}
+.step.f>i{border-color:var(--red);color:var(--red)}.step.p>i{border-color:var(--jade);color:var(--jade)}
+.step p{color:var(--muted);font-size:14px}
+section{display:none}section.on{display:block}
+.empty{color:var(--muted);text-align:center;padding:34px 10px}
+.empty svg{width:34px;height:34px;display:block;margin:0 auto 10px;opacity:.6}
+.spin{width:18px;height:18px;border:2.5px solid var(--line);border-top-color:var(--jade);border-radius:50%;animation:sp 0.9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.busy{display:flex;align-items:center;gap:12px;padding:26px 6px;color:var(--muted)}
+.busy b{color:var(--ink)}
+.err{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--red-soft);color:var(--red);font-weight:600;font-size:14px}
+.qbox{margin:12px 0;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);white-space:pre-wrap;max-height:180px;overflow:auto;font-size:14px}
+.hide{display:none!important}
+@media(max-width:1000px){.two{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){body{grid-template-columns:64px 1fr}.brand div,nav button span,.foot{display:none}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg class="gem" viewBox="0 0 34 34"><path d="M17 2 30 9.5v15L17 32 4 24.5v-15z" fill="var(--jade)"/><path d="M17 2v30M4 9.5l13 7.5 13-7.5" stroke="var(--surface)" stroke-width="1.4" opacity=".55"/></svg>
+    <div><b>JADE</b><small>Assessment and<br>Decision Engine</small></div>
+  </div>
+  <nav>
+    <button class="on" data-s="practise"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Practise</span></button>
+    <button data-s="grade"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="m9 14 2 2 4-5"/></svg><span>Grade an answer</span></button>
+    <button data-s="progress"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7"/></svg><span>Progress</span></button>
+    <button data-s="agent"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M9 13v2M15 13v2"/></svg><span>Student agent</span></button>
+  </nav>
+  <div class="foot"><div><span class="dot off" id="dot"></span><span id="judgeState">Connecting</span></div><span id="judgeName"></span><br>Fully offline</div>
+</aside>
+<main>
+<header>
+  <div><h1 id="title"></h1><p id="subtitle"></p></div>
+  <button class="ghost" id="loadSet"><svg viewBox="0 0 24 24"><path d="M12 16V5M8 9l4-4 4 4M5 19h14"/></svg>Load question set</button>
+  <input type="file" id="setFile" accept=".json,application/json" class="hide">
+  <button class="ghost" id="theme"><svg viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></svg><span></span></button>
+</header>
+
+<section id="practise" class="on">
+  <div class="grid two">
+    <div class="card">
+      <div class="row"><select id="pSet" aria-label="Question set"></select><span class="sp"></span><span class="pill info" id="pLine"></span></div>
+      <div class="row" style="margin-top:12px"><span class="label" id="pCount"></span><span class="sp"></span>
+        <button class="ghost" id="pPrev">Previous</button><button class="ghost" id="pNext">Next</button></div>
+      <p class="q" id="pQuestion"></p>
+      <textarea id="pAnswer" placeholder="Type your answer here, the way you would say it."></textarea>
+      <div class="row" style="margin-top:14px"><span class="note"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Practice answers are never saved.</span><span class="sp"></span><button class="primary" id="pSubmit">Submit answer</button></div>
+      <div class="err hide" id="pErr"></div>
+    </div>
+    <div class="card" id="pResult"></div>
+  </div>
+</section>
+
+<section id="grade">
+  <div class="grid two">
+    <div class="card">
+      <div class="chips"><button class="chip on" data-mode="case">Stored case</button><button class="chip" data-mode="own">My own question</button></div>
+      <div id="gCaseBox"><div class="row" style="margin-top:14px"><select id="gCase" style="flex:1" aria-label="Case"></select></div><div class="qbox" id="gCaseText"></div></div>
+      <div id="gOwnBox" class="hide"><div class="row" style="margin:14px 0 10px"><span class="label">Marked as</span><select id="gTemplate" style="flex:1" aria-label="Template"></select></div>
+        <textarea id="gQuestion" style="min-height:90px;margin-bottom:12px" placeholder="Type the question or the scenario."></textarea></div>
+      <span class="label">Answer</span>
+      <textarea id="gAnswer" style="margin-top:6px" placeholder="Paste or type the answer to grade."></textarea>
+      <div class="row" style="margin-top:14px"><label class="note"><input type="checkbox" id="gSave" checked>Save to history as</label><input type="text" id="gStudent" placeholder="name (optional)" style="width:150px"><span class="sp"></span><button class="primary" id="gSubmit">Grade</button></div>
+      <div class="err hide" id="gErr"></div>
+    </div>
+    <div class="card" id="gResult"></div>
+  </div>
+</section>
+
+<section id="progress">
+  <div class="grid tiles" id="tiles"></div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card"><span class="label">Recent gradings</span><div id="recent" style="margin-top:10px"></div></div>
+    <div class="card"><span class="label">Average score by case</span><div class="bars" id="bars"></div></div>
+  </div>
+</section>
+
+<section id="agent">
+  <div class="card row" style="margin-bottom:16px"><span class="label">Case</span><select id="aCase" aria-label="Case"></select><span class="label">Submissions allowed</span>
+    <select id="aMax" aria-label="Submissions allowed"><option>1</option><option>2</option><option>3</option><option>4</option><option selected>5</option></select>
+    <span class="sp"></span><span id="aState"></span><button class="primary" id="aRun">Run the agent</button></div>
+  <div class="card" id="aSteps"></div>
+  <div class="err hide" id="aErr"></div>
+</section>
+</main>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const ICON = {
+  ok: '<svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+  no: '<svg class="no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg>',
+  mid: '<svg class="mid" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.5"/></svg>',
+  doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  swap: '<svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="m4 16 5-5 4 3 7-8M15 6h5v5"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  redo: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 5"/></svg>',
+};
+const PAGES = {
+  practise: ["Interview practice", "Answer, get marked, then face follow up questions on your weakest points."],
+  grade: ["Grade an answer", "Pick a stored case or write your own question, then paste the answer."],
+  progress: ["Progress", "Saved gradings and Key Performance Indicators (KPIs). Interview practice is never listed here."],
+  agent: ["Student agent", "A model sits the case, reads the feedback and tries again. It never sees the marking scheme."],
+};
+const MISSING = ["missing_points", "missing_reasoning", "missing_controls"];
+const FINDINGS = {technical_errors: "Technical errors", design_flaws: "Design flaws", incorrect_claims: "Incorrect claims",
+  risk_gaps: "Risk gaps", vague_claims: "Vague claims", unsupported_claims: "Unsupported claims",
+  unsupported_commitments: "Unsupported commitments", evasions: "Evasions"};
+
+// el("div", {class: "x"}, child, "text"): text always goes in as text, never as markup.
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "html") e.innerHTML = v;            // only ever used with the ICON constants above
+    else if (k === "on") for (const [ev, fn] of Object.entries(v)) e.addEventListener(ev, fn);
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) e.append(kid);
+  return e;
+}
+const pretty = s => String(s || "").replace(/_v\d+$/, "").replace(/_/g, " ").replace(/^./, c => c.toUpperCase());
+function show(node, ...kids) { node.replaceChildren(...kids.flat().filter(Boolean)); }
+function fail(box, message) { box.textContent = message; box.classList.toggle("hide", !message); }
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  let data = null;
+  try { data = await res.json(); } catch (e) { /* not JSON */ }
+  if (!res.ok) throw new Error((data && data.error) || ("The request failed (" + res.status + ")."));
+  return data;
+}
+
+// While the judge works: a spinner with a running clock. Returns a function that stops it.
+function busy(box, what) {
+  const clock = el("b", null, "0 s");
+  show(box, el("div", {class: "busy"}, el("span", {class: "spin"}), el("div", null, what + " ", clock, el("div", {class: "note"}, "One grading can take one to two minutes."))));
+  const started = Date.now();
+  const timer = setInterval(() => { clock.textContent = Math.round((Date.now() - started) / 1000) + " s"; }, 500);
+  return () => clearInterval(timer);
+}
+function empty(box, text) { show(box, el("div", {class: "empty", html: ICON.chat}, el("div", null, text))); }
+
+function list(title, items, icon) {
+  if (!items || !items.length) return null;
+  return [el("p", {class: "label", style: "margin-top:16px"}, title),
+          el("ul", {class: "pts"}, items.map(t => el("li", null, el("span", {html: ICON[icon], style: "display:flex"}), el("span", null, String(t)))))];
+}
+
+// One graded result as a card body. `open` means follow ups remain, so the detail is still hidden.
+function resultView(out, open) {
+  const r = out.result || {};
+  if (out.status === "guard_rejected")
+    return [el("div", {class: "empty", html: ICON.mid}, el("b", null, "This answer is too short to grade."), el("div", null, "Write at least 20 characters and submit again."))];
+  if (out.status === "provider_error")
+    return [el("div", {class: "empty", html: ICON.mid}, el("b", null, "The judge did not return a usable verdict."), el("div", null, "Nothing was graded. Please try again."))];
+  const passed = String(r.verdict).toLowerCase() === "pass";
+  const score = Number(r.score) || 0;
+  const ring = el("div", {class: "ring", style: "background:conic-gradient(var(--" + (passed ? "jade" : "amber") + ") " + score * 10 + "%,var(--line) 0)"},
+                  el("span", null, String(score), el("small", null, "of 10")));
+  const facts = [el("span", {class: "pill " + (passed ? "pass" : "fail")}, passed ? "Pass" : "Not yet a pass")];
+  const sc = r.score_check, rc = r.rubric_check;
+  if (sc) facts.push(el("p", {style: "margin-top:6px;font-weight:600"}, (sc.required_points - sc.missing_counted) + " of " + sc.required_points + " required points covered"));
+  const meta = [];
+  if (out.latency_seconds) meta.push("Graded in " + Math.round(out.latency_seconds) + " seconds");
+  if (out.template) meta.push("Template: " + out.template);
+  if (meta.length) facts.push(el("p", {class: "note"}, meta.join(" · ")));
+  const view = [el("div", {class: "row", style: "flex-wrap:nowrap"}, ring, el("div", null, facts))];
+  if (rc && rc.overridden) view.push(el("p", {class: "note", style: "margin-top:12px"}, "The judge said pass, but too many required points were missing, so the pass line check made it a fail."));
+  if (r.reason) view.push(el("p", {class: "note", style: "margin-top:12px"}, String(r.reason)));
+  if (open) { view.push(el("p", {class: "note", style: "margin-top:14px"}, "What you missed stays hidden until the follow up questions are done.")); return view; }
+  view.push(list("Missing", MISSING.flatMap(k => r[k] || []), "no"));
+  for (const [key, title] of Object.entries(FINDINGS)) view.push(list(title, r[key], "mid"));
+  view.push(list("Strengths", r.strengths, "ok"));
+  return view.flat().filter(Boolean);
+}
+
+/* ---------- Practise ---------- */
+const P = {sets: [], set: null, index: 0, replies: [], answer: "", token: null};
+function practiceCase() { return P.set.cases[P.index]; }
+function drawQuestion() {
+  const c = practiceCase(), n = P.set.cases.length;
+  $("#pCount").textContent = "Question " + (P.index + 1) + " of " + n + " · " + pretty(c.type);
+  $("#pQuestion").textContent = c.question;
+  $("#pLine").textContent = "Pass line: " + c.min_points + " of " + c.required_points + " points";
+  $("#pPrev").disabled = P.index === 0; $("#pNext").disabled = P.index === n - 1;
+  $("#pAnswer").value = ""; $("#pAnswer").disabled = false; $("#pSubmit").disabled = false;
+  P.replies = []; P.token = null; fail($("#pErr"), "");
+  empty($("#pResult"), "Your result appears here after you submit.");
+}
+function drawSets() {
+  show($("#pSet"), P.sets.map((s, i) => el("option", {value: i}, s.title + " (" + s.cases.length + " questions)")));
+  $("#pSet").value = P.sets.indexOf(P.set);
+}
+function practiceBody(extra) {
+  const c = practiceCase();
+  const which = P.set.loaded ? {case: c.full} : {set: P.set.name, case_id: c.id};
+  return Object.assign(which, {answer: P.answer, replies: P.replies}, extra || {});
+}
+async function practiceStep(body, what) {
+  const box = $("#pResult"), stop = busy(box, what);
+  $("#pSubmit").disabled = true; $("#pAnswer").disabled = true; fail($("#pErr"), "");
+  try {
+    drawPractice(await api("/practice", body));
+  } catch (e) {
+    fail($("#pErr"), e.message); empty(box, "Nothing was graded."); $("#pSubmit").disabled = false; $("#pAnswer").disabled = false;
+  } finally { stop(); }
+}
+function drawPractice(out) {
+  const box = $("#pResult"), view = resultView(out, !out.final);
+  if (out.status !== "graded") { show(box, view); $("#pSubmit").disabled = false; $("#pAnswer").disabled = false; return; }
+  if (out.follow_up) {
+    P.token = out.token;
+    const reply = el("textarea", {placeholder: "Reply to the follow up."});
+    view.push(el("div", {class: "probe"},
+      el("span", {class: "label", style: "color:var(--blue)"}, "Follow up " + out.follow_up.number + " of up to " + out.follow_up.of),
+      el("p", null, out.follow_up.question), reply,
+      el("div", {class: "row", style: "margin-top:10px"},
+        el("button", {class: "primary", on: {click: () => {
+          if (!reply.value.trim()) { reply.focus(); return; }
+          P.replies.push({question: out.follow_up.question, answer: reply.value});
+          practiceStep(practiceBody(), "Grading your reply");
+        }}}, "Send reply"),
+        el("button", {class: "ghost", on: {click: async () => {
+          try { drawPractice(await api("/practice", {reveal: P.token})); } catch (e) { fail($("#pErr"), e.message); }
+        }}}, "Skip and show my result"))));
+  } else {
+    if (P.replies.length) view.push(el("p", {class: "note", style: "margin-top:14px"}, "This result counts your first answer and your " + P.replies.length + " follow up " + (P.replies.length === 1 ? "reply" : "replies") + " together."));
+    view.push(el("div", {class: "row", style: "margin-top:16px"},
+      el("button", {class: "ghost", on: {click: drawQuestion}}, "Try this one again"),
+      P.index < P.set.cases.length - 1 ? el("button", {class: "primary", on: {click: () => { P.index++; drawQuestion(); }}}, "Next question") : null));
+  }
+  show(box, view);
+}
+$("#pSubmit").addEventListener("click", () => {
+  P.answer = $("#pAnswer").value; P.replies = [];
+  if (P.answer.trim().length < 20) { fail($("#pErr"), "Write a little more first. An answer needs at least 20 characters."); return; }
+  practiceStep(practiceBody(), "Grading your answer");
+});
+$("#pPrev").addEventListener("click", () => { P.index--; drawQuestion(); });
+$("#pNext").addEventListener("click", () => { P.index++; drawQuestion(); });
+$("#pSet").addEventListener("change", e => { P.set = P.sets[+e.target.value]; P.index = 0; drawQuestion(); });
+$("#loadSet").addEventListener("click", () => $("#setFile").click());
+$("#setFile").addEventListener("change", async e => {
+  const file = e.target.files[0]; e.target.value = "";
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const cases = (data.cases || []).filter(c => c && c.input && c.expected && Array.isArray(c.expected.must_include));
+    if (!cases.length) throw new Error("no cases");
+    // The file stays in this window's memory only. It is sent to the local judge one case at a time and never stored.
+    const set = {loaded: true, title: (data.course || file.name.replace(/\.json$/i, "")) + ", loaded", cases: cases.map(c => ({
+      id: c.id, type: c.type, question: c.input.question || c.input.scenario, required_points: c.expected.must_include.length,
+      min_points: c.expected.min_points || c.expected.must_include.length, full: c}))};
+    P.sets.push(set); P.set = set; P.index = 0; drawSets(); drawQuestion();
+  } catch (err) {
+    fail($("#pErr"), "That file is not a JADE question set. It needs a list of cases, each with a question and required points.");
+  }
+});
+
+/* ---------- Grade an answer ---------- */
+const G = {mode: "case", cases: []};
+function drawGradeCase() { const c = G.cases.find(x => x.id === $("#gCase").value); $("#gCaseText").textContent = c ? c.question : ""; }
+document.querySelectorAll(".chip").forEach(chip => chip.addEventListener("click", () => {
+  G.mode = chip.dataset.mode;
+  document.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === chip));
+  $("#gCaseBox").classList.toggle("hide", G.mode !== "case"); $("#gOwnBox").classList.toggle("hide", G.mode !== "own");
+}));
+$("#gCase").addEventListener("change", drawGradeCase);
+$("#gSubmit").addEventListener("click", async () => {
+  const answer = $("#gAnswer").value, box = $("#gResult");
+  fail($("#gErr"), "");
+  if (G.mode === "own" && !$("#gQuestion").value.trim()) { fail($("#gErr"), "Type the question first."); return; }
+  if (answer.trim().length < 20) { fail($("#gErr"), "The answer needs at least 20 characters."); return; }
+  const body = G.mode === "case" ? {case_id: $("#gCase").value} : {template: $("#gTemplate").value, question: $("#gQuestion").value};
+  Object.assign(body, {answer: answer, save: $("#gSave").checked});
+  if ($("#gStudent").value.trim()) body.student = $("#gStudent").value.trim();
+  const stop = busy(box, "Grading"); $("#gSubmit").disabled = true;
+  try {
+    const out = await api("/evaluate", body), view = resultView(out, false);
+    if (out.status === "graded") view.push(el("p", {class: "note", style: "margin-top:14px"}, out.saved ? "Saved to history." : "Not saved."));
+    if (out.status === "graded" && !(out.result || {}).score_check) view.push(el("p", {class: "note"}, "Your own question has no marking scheme, so this score is the judge's own."));
+    show(box, view);
+  } catch (e) { fail($("#gErr"), e.message); empty(box, "Nothing was graded."); }
+  finally { stop(); $("#gSubmit").disabled = false; }
+});
+
+/* ---------- Progress ---------- */
+function tile(kind, icon, name, value) { return el("div", {class: "card tile"}, el("i", {class: kind, html: ICON[icon]}), el("small", null, name), el("b", null, value)); }
+async function drawProgress() {
+  try {
+    const [k, h] = await Promise.all([api("/kpis"), api("/history?limit=500")]);
+    const pct = v => v == null ? "none yet" : Math.round(v * 100) + "%";
+    show($("#tiles"),
+      tile("pass", "doc", "Gradings", String(k.gradings_total)),
+      tile("info", "clock", "Usual turnaround", k.turnaround_median_s == null ? "none yet" : Math.round(k.turnaround_median_s) + " s"),
+      tile("warn", "swap", "Judge passes overruled", pct(k.judge_override_rate)),
+      tile("pass", "up", "Average learning gain", k.learning_gain_mean == null ? "none yet" : (k.learning_gain_mean > 0 ? "+" : "") + k.learning_gain_mean));
+    const rows = h.gradings || [];
+    if (!rows.length) { empty($("#recent"), "No saved gradings yet."); show($("#bars"), el("p", {class: "note"}, "Nothing to show yet.")); return; }
+    show($("#recent"), el("table", null, el("tr", null, ["When", "Case", "Student", "Score", "Verdict"].map(t => el("th", null, t))),
+      rows.slice(0, 12).map(r => el("tr", null,
+        el("td", null, new Date(r.recorded_at * 1000).toLocaleDateString(undefined, {day: "numeric", month: "short"})),
+        el("td", null, r.case_id || ""), el("td", null, r.student || ""), el("td", null, r.score == null ? "" : String(r.score)),
+        el("td", null, r.status !== "graded" ? el("span", {class: "pill warn"}, r.status === "guard_rejected" ? "Too short" : "No verdict")
+          : el("span", {class: "pill " + (r.verdict === "pass" ? "pass" : "fail")}, r.verdict === "pass" ? "Pass" : "Fail"))))));
+    const by = {};
+    for (const r of rows) if (r.status === "graded" && r.score != null) (by[r.case_id] = by[r.case_id] || []).push(r.score);
+    show($("#bars"), Object.entries(by).map(([id, s]) => [id, s.reduce((a, b) => a + b, 0) / s.length]).sort((a, b) => b[1] - a[1]).map(([id, avg]) =>
+      el("div", {class: "bar"}, id, el("div", null, el("i", {style: "width:" + avg * 10 + "%" + (avg < 5 ? ";background:var(--amber)" : "")})), avg.toFixed(1))));
+  } catch (e) { empty($("#recent"), e.message); }
+}
+
+/* ---------- Student agent ---------- */
+const STOP = {max_steps: "It stopped at the step limit.", gave_up: "It stopped because the model answered without submitting.", empty_reply: "It stopped because the model returned nothing."};
+let agentTimer = null;
+function drawAgent(job) {
+  const steps = [];
+  for (const a of job.attempts) {
+    const passed = a.verdict === "pass";
+    if (a.n > 1) steps.push(el("div", {class: "step"}, el("i", {html: ICON.redo}), el("div", null, el("b", null, "Revision"), el("p", null, "The agent rewrote its answer from the feedback alone."))));
+    steps.push(el("div", {class: "step " + (passed ? "p" : "f")}, el("i", null, String(a.n)), el("div", null,
+      el("div", {class: "row"}, el("b", null, "Submission " + a.n), el("span", {class: "pill " + (passed ? "pass" : "fail")}, (passed ? "Pass" : "Fail") + " · " + a.score + " of 10")),
+      el("p", null, (a.judge_verdict === "pass" && !passed ? "The judge said pass, but the pass line check made it a fail. " : "") + a.words + " words, graded in " + Math.round(a.latency_seconds) + " seconds."))));
+  }
+  const running = job.state === "queued" || job.state === "running";
+  if (running) steps.push(el("div", {class: "step"}, el("i", null, el("span", {class: "spin"})), el("div", null, el("b", null, "Working"), el("p", null, "The model is writing or the judge is grading. A full run can take several minutes."))));
+  if (job.state === "done") {
+    const why = job.passed ? "It stopped because the verdict was pass." : (STOP[job.stop_reason] || "It used all its submissions without a pass.");
+    steps.push(el("div", {class: "step " + (job.passed ? "p" : "f")}, el("i", {html: job.passed ? ICON.ok : ICON.no}), el("div", null,
+      el("b", null, job.passed ? "Finished: passed" : "Finished: did not pass"),
+      el("p", null, why + " " + job.submissions + " of " + job.max_submissions + " submissions used, " + Math.round(job.elapsed_seconds) + " seconds in total. Saved to history."))));
+  }
+  show($("#aSteps"), el("div", {class: "steps"}, steps));
+  show($("#aState"), running ? el("span", {class: "pill info"}, "Running") : job.state === "done" ? el("span", {class: "pill " + (job.passed ? "pass" : "fail")}, job.passed ? "Passed" : "Did not pass") : null);
+  if (job.state === "error") fail($("#aErr"), "The agent stopped with an error: " + job.error);
+  $("#aRun").disabled = running;
+  if (!running) { clearInterval(agentTimer); agentTimer = null; }
+}
+$("#aRun").addEventListener("click", async () => {
+  fail($("#aErr"), "");
+  try {
+    const {job} = await api("/agent", {case_id: $("#aCase").value, max_submissions: +$("#aMax").value});
+    const poll = async () => { try { drawAgent(await api("/agent?job=" + encodeURIComponent(job))); } catch (e) { fail($("#aErr"), e.message); clearInterval(agentTimer); $("#aRun").disabled = false; } };
+    $("#aRun").disabled = true; await poll(); agentTimer = setInterval(poll, 2000);
+  } catch (e) { fail($("#aErr"), e.message); }
+});
+
+/* ---------- Shell: pages, theme, start ---------- */
+function go(name) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.s === name));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === name));
+  $("#title").textContent = PAGES[name][0]; $("#subtitle").textContent = PAGES[name][1];
+  $("#loadSet").classList.toggle("hide", name !== "practise");
+  if (name === "progress") drawProgress();
+}
+document.querySelectorAll("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.s)));
+function setTheme(t) { document.documentElement.dataset.theme = t; $("#theme span").textContent = t === "dark" ? "Light" : "Dark"; try { localStorage.setItem("jade-theme", t); } catch (e) { /* private mode */ } }
+$("#theme").addEventListener("click", () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+let saved = null; try { saved = localStorage.getItem("jade-theme"); } catch (e) { /* private mode */ }
+setTheme(saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+
+async function health() {
+  try {
+    const h = await api("/health");
+    $("#dot").classList.remove("off"); $("#judgeState").textContent = "Judge ready";
+    $("#judgeName").textContent = String(h.judge).replace(/^[A-Za-z]+:/, "").replace(/:think=.*$/, "") + " · JADE " + h.version;
+  } catch (e) { $("#dot").classList.add("off"); $("#judgeState").textContent = "Not connected"; $("#judgeName").textContent = "Start JADE again"; }
+}
+async function start() {
+  go("practise");
+  empty($("#gResult"), "The verdict appears here."); empty($("#aSteps"), "Pick a case and run the agent to watch it work.");
+  health(); setInterval(health, 15000);
+  try {
+    const [sets, cases, templates] = await Promise.all([api("/practice/sets"), api("/cases"), api("/templates")]);
+    P.sets = sets.sets.filter(s => s.cases.length);
+    P.set = P.sets.find(s => s.name === "interview") || P.sets[0];
+    drawSets(); drawQuestion();
+    G.cases = cases.cases;
+    for (const id of ["#gCase", "#aCase"]) show($(id), G.cases.map(c => el("option", {value: c.id}, c.id + " · " + pretty(c.type))));
+    drawGradeCase();
+    show($("#gTemplate"), templates.templates.filter(t => /_v2$/.test(t.name)).map(t => el("option", {value: t.name}, pretty(t.name))));
+  } catch (e) { fail($("#pErr"), "JADE could not load its cases: " + e.message); }
+}
+start();
+</script>
+</body>
+</html>

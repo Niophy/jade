@@ -146,7 +146,7 @@ def _tool_args(call):
 
 
 def run_student(case, student, judge, max_steps=DEFAULT_MAX_STEPS,
-                max_submissions=DEFAULT_MAX_SUBMISSIONS, log=print):
+                max_submissions=DEFAULT_MAX_SUBMISSIONS, log=print, on_attempt=None):
     """The agent loop. Returns a record of everything that happened."""
     messages = [
         {"role": "system", "content": STUDENT_SYSTEM},
@@ -219,6 +219,8 @@ def run_student(case, student, judge, max_steps=DEFAULT_MAX_STEPS,
                 "verdict_shown": shown,
             }
             attempts.append(attempt)
+            if on_attempt:
+                on_attempt(attempt)
             log(f"  attempt {attempt['n']}: score {attempt['score']} {attempt['verdict']} "
                 f"({attempt['status']}, {attempt['latency_seconds']}s, {len(answer.split())} words)")
 

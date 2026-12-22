@@ -10,6 +10,12 @@ from jai.eval.templates import TEMPLATES
 
 
 CASES_PATH = Path(__file__).parent / "cases.json"
+# Case sets that ship with JADE (v2.2). The default set is never mixed with
+# another one: its five cases carry the pre-registered test evidence.
+CASE_SETS = {
+    "network": CASES_PATH,
+    "interview": Path(__file__).parent / "interview_cases.json",
+}
 RUNS_DIR = Path(__file__).resolve().parents[2] / "runs"
 
 # Anything shorter than this is not gradeable material; the judge never sees it.
@@ -41,15 +47,41 @@ VERDICT_SCHEMA = {
         "missing_reasoning": _LIST,
         "missing_controls": _LIST,
         "risk_gaps": _LIST,
+        # v2.2 interview templates: findings that separate a fluent answer from a substantive one.
+        "vague_claims": _LIST,
+        "unsupported_claims": _LIST,
+        "unsupported_commitments": _LIST,
+        "evasions": _LIST,
         "strengths": _LIST,
     },
     "required": ["score", "verdict"],
 }
 
 
-def load_cases():
-    with open(CASES_PATH, "r", encoding="utf-8") as f:
+def cases_path(source=None):
+    """Which case file to read: a set name from CASE_SETS, a path to a JSON file,
+    or nothing for the default (JAI_CASES in the environment, else the built-in set)."""
+    source = source or os.getenv("JAI_CASES")
+    if not source:
+        return CASES_PATH
+    return CASE_SETS.get(source) or Path(source)
+
+
+def load_cases(source=None):
+    with open(cases_path(source), "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def adhoc_case(template_name, text):
+    """A one-off case with no marking scheme: the user's own question graded with a template."""
+    # Type is the template name without its version suffix: requirements_analysis_v1 -> requirements_analysis
+    input_key = "question" if "{question}" in TEMPLATES[template_name] else "scenario"
+    return {
+        "id": "ADHOC",
+        "type": template_name.rsplit("_v", 1)[0],
+        "prompt_template": template_name,
+        "input": {input_key: text},
+    }
 
 
 def _rubric_block(case):
@@ -87,20 +119,14 @@ def _rubric_block(case):
 
 def build_prompt(template_key, case, student_answer):
     template = TEMPLATES[template_key]
-    case_type = case["type"]
 
-    if case_type in ("requirements_analysis", "logical_design", "security_strategy"):
-        prompt = template.format(
-            scenario=case["input"]["scenario"],
-            student_answer=student_answer,
-        )
-    elif case_type == "protocol_selection":
-        prompt = template.format(
-            question=case["input"]["question"],
-            student_answer=student_answer,
-        )
-    else:
-        raise ValueError(f"Unknown case type: {case_type}")
+    # The template, not the case type, says which input it needs (v2.2): a case
+    # type is a label, so a new subject needs a template and cases, not new code.
+    input_key = "question" if "{question}" in template else "scenario"
+    text = (case.get("input") or {}).get(input_key)
+    if not text:
+        raise ValueError(f"Case {case.get('id')} has no input.{input_key}, which template {template_key} needs")
+    prompt = template.format(**{input_key: text, "student_answer": student_answer})
 
     # Inject the marking scheme just before the JSON output instruction, so the
     # judge reads criteria before being told the output format. Ad-hoc CLI cases
