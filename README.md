@@ -7,6 +7,23 @@
 ## Purpose
 Evaluate technical answers consistently instead of generating conversational responses that grade differently every time.
 
+## Screenshots
+JADE opens in its own local window (`python cli.py window`), and everything stays on the machine. The pictures below show real gradings by the local judge (qwen3.8:27b) on sample answers.
+
+**Interview practice.** A vague answer is marked, then JADE asks a follow up question on the weakest point. What was missed stays hidden until the follow ups are done, and practice answers are never saved.
+
+![Interview practice: a marked answer with a follow up question](docs/screenshots/window_practice.png)
+
+| Grade an answer | Progress |
+|---|---|
+| ![Grade an answer: score, required points covered and strengths](docs/screenshots/window_grade.png) | ![Progress: saved gradings and Key Performance Indicators](docs/screenshots/window_progress.png) |
+| The score comes from the marking scheme: the required points covered, with the strengths listed. | Saved gradings and Key Performance Indicators (KPIs) from the evaluation history. |
+
+| Student agent | Dark theme |
+|---|---|
+| ![Student agent: a model sits the case and is graded](docs/screenshots/window_agent.png) | ![Progress screen in the dark theme](docs/screenshots/window_progress_dark.png) |
+| A model sits the case as a student and never sees the marking scheme. Here it passed on its first submission. | The same window in the dark theme. |
+
 ## How it compares
 JADE is not the first offline AI evaluator. Open-source tools such as [DeepEval](https://medium.com/@jeffreyip54/you-can-now-use-ollama-for-llm-as-a-judge-76f06e3005c9), [promptfoo](https://www.promptfoo.dev/docs/configuration/expected-outputs/model-graded/), [LMAO](https://github.com/ykvit/lmao) and [Open OTK](https://www.sciencedirect.com/science/article/pii/S2352711026005315) already run a local model as a judge, but they evaluate AI output: chatbots, applications and model benchmarks. Tools that grade human answers against a reference, such as [LLM-as-a-Grader](https://arxiv.org/html/2511.10819v1), send each answer to a cloud model. What sets JADE apart is the combination: written answers graded fully offline against each case's own marking scheme, a pass line enforced in code, an adversarial student agent, and pre-registered validation. A search in October 2026 found no released tool that combines all of these.
 
